@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sone Radhe Radhe 🌙</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0f0c1a;
+    font-family: 'Poppins', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Starry background */
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+  }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite alternate;
+  }
+
+  @keyframes twinkle {
+    0% { opacity: 0.2; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1.2); }
+  }
+
+  /* Soft gradient glow */
+  .glow {
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    filter: blur(140px);
+    opacity: 0.3;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .glow-1 { background: #7c3aed; top: -150px; left: -100px; }
+  .glow-2 { background: #ec4899; bottom: -180px; right: -120px; }
+  .glow-3 { background: #3b82f6; bottom: 10%; left: 30%; opacity: 0.15; }
+
+  /* Card */
+  .card {
+    position: relative;
+    z-index: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+    border-radius: 28px;
+    padding: 56px 48px 48px;
+    text-align: center;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+    animation: floatIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes floatIn {
+    0% { opacity: 0; transform: translateY(40px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Moon icon */
+  .moon {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 20px;
+    animation: moonBob 3s ease-in-out infinite;
+  }
+  @keyframes moonBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* Question */
+  .question {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: #f0e6ff;
+    letter-spacing: 0.5px;
+    line-height: 1.4;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: rgba(255,255,255,0.3);
+    font-weight: 300;
+    margin-bottom: 36px;
+    font-style: italic;
+  }
+
+  /* Buttons wrapper */
+  .buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    position: relative;
+    min-height: 56px;
+  }
+
+  /* Base button style */
+  .btn {
+    position: relative;
+    padding: 14px 40px;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    letter-spacing: 0.5px;
+  }
+
+  /* No button — clickable, pink */
+  .btn-no {
+    background: linear-gradient(135deg, #ec4899, #a855f7);
+    color: #fff;
+    box-shadow: 0 8px 30px rgba(236,72,153,0.35);
+  }
+  .btn-no:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 36px rgba(236,72,153,0.5);
+  }
+  .btn-no:active {
+    transform: translateY(0);
+  }
+
+  /* Yes button — unclickable, runs away */
+  .btn-yes {
+    background: linear-gradient(135deg, #7c3aed, #6366f1);
+    color: #fff;
+    box-shadow: 0 8px 30px rgba(124,58,237,0.35);
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.3s;
+  }
+  .btn-yes:hover {
+    /* shrink slightly on hover as a tease */
+    transform: scale(0.92);
+  }
+
+  /* Yes grows bigger as No is clicked more */
+  .btn-yes.grow-1 { transform: scale(1.15); }
+  .btn-yes.grow-2 { transform: scale(1.3); }
+  .btn-yes.grow-3 { transform: scale(1.45); }
+
+  /* Confetti celebration */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    z-index: 100;
+    pointer-events: none;
+    border-radius: 2px;
+  }
+
+  /* Success message */
+  .success {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    animation: fadeIn 0.5s ease;
+  }
+  .success.show { display: flex; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .success-icon { font-size: 56px; }
+  .success-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: #f0e6ff;
+  }
+  .success-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    font-style: italic;
+  }
+
+  /* Hint text */
+  .hint {
+    margin-top: 28px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.22);
+    font-style: italic;
+    transition: color 0.3s;
+  }
+  .hint.pulse {
+    animation: hintPulse 1s ease;
+  }
+  @keyframes hintPulse {
+    0%, 100% { color: rgba(255,255,255,0.22); }
+    50% { color: rgba(255,255,255,0.6); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Glows -->
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<div class="glow glow-3"></div>
+
+<!-- Card -->
+<div class="card" id="card">
+  <span class="moon">🌙</span>
+  <div class="question">Sone jaa rhi hai kya Radhe aap?</div>
+  <div class="subtitle">Radhe Radhe...</div>
+
+  <div class="buttons" id="buttonsWrap">
+    <button class="btn btn-yes" id="btnYes">Haan 😴</button>
+    <button class="btn btn-no" id="btnNo">Nahi 😏</button>
+  </div>
+
+  <div class="success" id="success">
+    <span class="success-icon">😴✨</span>
+    <div class="success-text">Good night, Radhe!</div>
+    <div class="success-sub">So jao, kal milte hain...</div>
+  </div>
+
+  <div class="hint" id="hint">Yes button click karne ki koshish karo 😜</div>
+</div>
+
+<script>
+(() => {
+  // --- Stars ---
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 3 + 1;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%; left:${Math.random()*100}%;
+      --dur:${2 + Math.random()*3}s;
+      animation-delay:${Math.random()*3}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // --- Yes button runs away ---
+  const btnYes = document.getElementById('btnYes');
+  const btnNo  = document.getElementById('btnNo');
+  const card   = document.getElementById('card');
+  const wrap   = document.getElementById('buttonsWrap');
+  const hint   = document.getElementById('hint');
+  const success = document.getElementById('success');
+  let noClicks = 0;
+  let escaped  = false;
+
+  // Positions to jump to (relative offsets from wrap)
+  const escapePositions = [
+    { top: '-60px', left: '20px' },
+    { top: '10px',  left: '-80px' },
+    { top: '-40px', left: '-60px' },
+    { top: '30px',  left: '60px' },
+    { top: '-70px', left: '-30px' },
+    { top: '50px',  left: '-50px' },
+    { top: '-20px', left: '90px' },
+  ];
+  let escIdx = 0;
+
+  btnYes.addEventListener('mouseenter', () => {
+    if (escaped) return;
+    // Jump away
+    const pos = escapePositions[escIdx % escapePositions.length];
+    escIdx++;
+    btnYes.style.position = 'relative';
+    btnYes.style.top = pos.top;
+    btnYes.style.left = pos.left;
+    btnYes.style.transition = 'top 0.25s cubic-bezier(0.4,0,0.2,1), left 0.25s cubic-bezier(0.4,0,0.2,1), transform 0.25s ease';
+  });
+
+  // Touch support: on touchstart also jump
+  btnYes.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (escaped) return;
+    const pos = escapePositions[escIdx % escapePositions.length];
+    escIdx++;
+    btnYes.style.position = 'relative';
+    btnYes.style.top = pos.top;
+    btnYes.style.left = pos.left;
+    btnYes.style.transition = 'top 0.25s cubic-bezier(0.4,0,0.2,1), left 0.25s cubic-bezier(0.4,0,0.2,1), transform 0.25s ease';
+  });
+
+  // --- No button clicked → celebration ---
+  btnNo.addEventListener('click', () => {
+    noClicks++;
+
+    // Grow yes button as a tease
+    btnYes.classList.remove('grow-1','grow-2','grow-3');
+    if (noClicks === 1) btnYes.classList.add('grow-1');
+    if (noClicks === 2) btnYes.classList.add('grow-2');
+    if (noClicks >= 3)  btnYes.classList.add('grow-3');
+
+    // After 3 clicks → show success
+    if (noClicks >= 3) {
+      escaped = true;
+      // Hide buttons, show success
+      setTimeout(() => {
+        document.getElementById('buttonsWrap').style.display = 'none';
+        hint.style.display = 'none';
+        success.classList.add('show');
+        launchConfetti();
+      }, 400);
+      return;
+    }
+
+    // Pulse hint
+    hint.classList.remove('pulse');
+    void hint.offsetWidth; // reflow
+    hint.classList.add('pulse');
+  });
+
+  // --- Confetti ---
+  function launchConfetti() {
+    const colors = ['#ec4899','#7c3aed','#f59e0b','#10b981','#3b82f6','#fff'];
+    for (let i = 0; i < 60; i++) {
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.background = colors[Math.floor(Math.random()*colors.length)];
+      p.style.left = (40 + Math.random()*20) + '%';
+      p.style.top = '45%';
+      const angle = (Math.random() - 0.5) * 2.4;
+      const speed = 300 + Math.random()*500;
+      const size = 6 + Math.random()*8;
+      p.style.width = size+'px';
+      p.style.height = size+'px';
+      document.body.appendChild(p);
+
+      const startTime = performance.now();
+      const startX = parseFloat(p.style.left);
+      const startY = 45;
+
+      function animate(now) {
+        const t = (now - startTime) / speed;
+        if (t > 1) { p.remove(); return; }
+        const ease = 1 - Math.pow(1 - t, 3);
+        const x = startX + angle * 40 * ease;
+        const y = startY + (60 * ease);
+        p.style.left = x + '%';
+        p.style.top = y + '%';
+        p.style.opacity = 1 - t;
+        p.style.transform = `rotate(${t * angle * 180}deg)`;
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    }
+  }
+})();
+</script>
+</body>
+</html>
